@@ -44,7 +44,7 @@ jobs:
           existing=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
             --jq "[.[] | select(.pull_request == null and .title == env.TITLE)] | length")
           if [ "$existing" = "0" ]; then
-            gh issue create --title "$TITLE" \
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" \
               --body "自动探活发现 https://yma.vvpp.cc/ 未通（多半证书未签发），详情见运行记录：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID （通了本 issue 会自动关闭）"
           fi
       - name: 恢复自动关 issue
@@ -55,5 +55,5 @@ jobs:
         run: |
           for n in $(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
             --jq ".[] | select(.pull_request == null and .title == env.TITLE) | .number"); do
-            gh issue close "$n" --comment "https 已通，自动关闭。运行记录：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "https 已通，自动关闭。运行记录：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           done
